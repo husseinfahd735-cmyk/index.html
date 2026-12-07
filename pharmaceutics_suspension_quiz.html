@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مسابقة علم الصيدلانية التفاعلية - تحضير المعلق المهدئ للمعدة</title>
+<style>
+  :root {
+    --primary: #0f4c81;
+    --primary-light: #1e6bb8;
+    --secondary: #00897b;
+    --accent: #f59e0b;
+    --danger: #dc2626;
+    --success: #16a34a;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.6; }
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white; padding: 16px 24px; position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+  }
+  .header-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+  .header-title h1 { margin: 0; font-size: 1.35rem; }
+  .header-title p { margin: 2px 0 0; font-size: 0.85rem; opacity: 0.9; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button {
+    cursor: pointer; border: none; border-radius: 8px; padding: 8px 14px;
+    font-weight: 600; font-size: 0.9rem; transition: all 0.2s;
+  }
+  .btn-light { background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.35); }
+  .btn-light:hover { background: rgba(255,255,255,0.32); }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: var(--primary-light); }
+  .btn-secondary { background: var(--secondary); color: white; }
+  .btn-secondary:hover { opacity: 0.92; }
+  .btn-accent { background: var(--accent); color: #1e293b; }
+  .btn-accent:hover { filter: brightness(1.05); }
+  .btn-danger { background: var(--danger); color: white; }
+  .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+
+  .scoreboard {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px; margin-top: 12px;
+  }
+  .score-card {
+    background: rgba(255,255,255,0.15); border: 2px solid rgba(255,255,255,0.25);
+    border-radius: 10px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .score-card.active-turn {
+    background: rgba(245, 158, 11, 0.3); border-color: #fde047;
+    box-shadow: 0 0 12px rgba(253, 224, 71, 0.45);
+  }
+  .score-info .team-name { font-weight: 700; font-size: 0.95rem; }
+  .score-info .turn-tag { font-size: 0.75rem; color: #fef08a; }
+  .score-controls { display: flex; align-items: center; gap: 6px; }
+  .score-val { font-size: 1.4rem; font-weight: 800; min-width: 28px; text-align: center; }
+
+  .container { max-width: 1050px; margin: 24px auto; padding: 0 16px 60px; }
+  .card {
+    background: var(--card); border-radius: 14px; padding: 22px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06); margin-bottom: 20px;
+  }
+  .section-badge {
+    display: inline-block; background: #e0f2fe; color: var(--primary);
+    padding: 4px 12px; border-radius: 20px; font-weight: 700; font-size: 0.82rem; margin-bottom: 8px;
+  }
+  .hidden { display: none !important; }
+
+  /* Lottery Grid */
+  .groups-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px; margin: 16px 0;
+  }
+  .group-chip {
+    background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 10px;
+    padding: 10px; text-align: center; font-weight: 700; transition: 0.2s;
+  }
+  .group-chip.highlight { background: #fef3c7; border-color: var(--accent); transform: scale(1.04); }
+  .group-chip.selected { background: #dcfce7; border-color: var(--success); color: #14532d; }
+
+  /* Explanation Box */
+  .explain-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; }
+  .explain-item { background: #f8fafc; border-right: 4px solid var(--secondary); padding: 12px 14px; border-radius: 8px; }
+  .explain-item h4 { margin: 0 0 4px; color: var(--primary); }
+
+  /* Gemini Live Box */
+  .gemini-box {
+    margin-top: 16px; border: 2px solid #818cf8; background: linear-gradient(135deg, #eef2ff, #f5f3ff);
+    border-radius: 12px; padding: 16px;
+  }
+  .gemini-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  .live-pill {
+    background: #dc2626; color: white; font-size: 0.72rem; font-weight: 800;
+    padding: 3px 9px; border-radius: 12px; animation: pulse 1.2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.45} }
+  .gemini-output {
+    background: white; border-radius: 8px; padding: 14px; margin-top: 12px;
+    min-height: 75px; border: 1px solid #c7d2fe; white-space: pre-line; font-size: 0.95rem;
+  }
+  .gemini-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .gemini-input-row { display: flex; gap: 8px; margin-top: 10px; }
+  .gemini-input-row input { flex: 1; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 8px; }
+
+  /* Quiz Box */
+  .quiz-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; }
+  .timer-box { display: flex; align-items: center; gap: 8px; background: #f8fafc; padding: 6px 12px; border-radius: 10px; border: 1px solid #cbd5e1; }
+  .timer-display { font-size: 1.25rem; font-weight: 800; color: var(--primary); min-width: 48px; text-align: center; }
+  .timer-warn { color: #d97706 !important; }
+  .timer-danger { color: var(--danger) !important; animation: pulse 0.6s infinite; }
+  .progress-bar-wrap { width: 100%; height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin: 10px 0; }
+  .progress-bar-fill { height: 100%; background: var(--secondary); width: 100%; transition: width 0.3s linear, background 0.3s; }
+
+  .student-picker {
+    background: #fffbeb; border: 2px dashed var(--accent); border-radius: 10px;
+    padding: 12px 16px; margin: 14px 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .picked-student { font-size: 1.15rem; font-weight: 800; color: #b45309; }
+
+  .options-list { display: grid; gap: 10px; margin-top: 14px; }
+  .option-btn {
+    text-align: right; background: #f8fafc; border: 2px solid #cbd5e1;
+    padding: 12px 16px; border-radius: 10px; font-size: 1rem; color: var(--text);
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--primary); background: #eff6ff; }
+  .option-btn.correct { background: #dcfce7 !important; border-color: var(--success) !important; color: #14532d; }
+  .option-btn.wrong { background: #fee2e2 !important; border-color: var(--danger) !important; color: #7f1d1d; }
+  .rationale { margin-top: 12px; padding: 12px; background: #f0fdf4; border-right: 4px solid var(--success); border-radius: 8px; font-size: 0.92rem; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
+    display: flex; align-items: center; justify-content: center; z-index: 200; padding: 16px;
+  }
+  .modal {
+    background: white; border-radius: 14px; max-width: 760px; width: 100%;
+    max-height: 88vh; overflow-y: auto; padding: 22px;
+  }
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; font-weight: 700; margin-bottom: 4px; font-size: 0.9rem; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem;
+  }
+
+  /* Podium */
+  .podium { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 20px; }
+  .podium-card { text-align: center; padding: 20px; border-radius: 14px; border: 2px solid #e2e8f0; background: #f8fafc; }
+  .podium-card.first { background: linear-gradient(180deg, #fef9c3, #fef08a); border-color: #eab308; transform: translateY(-6px); }
+
+  canvas#confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 300; }
+
+  @media print {
+    header .toolbar, .gemini-box, .student-picker button, .no-print { display: none !important; }
+    body { background: white; }
+    .card { box-shadow: none; border: 1px solid #cbd5e1; }
+  }
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+
+<header>
+  <div class="header-top">
+    <div class="header-title">
+      <h1>🧪 مسابقة علم الصيدلانية الدوائية (Pharmaceutics)</h1>
+      <p>تحضير المعلق الدوائي المهدئ والمضاد للحموضة (Bismuth & Magnesium Antacid Oral Suspension)</p>
+    </div>
+    <div class="toolbar">
+      <select id="timerDurationSelect" onchange="changeDefaultDuration()" style="padding:7px;border-radius:8px;font-weight:600;">
+        <option value="30">⏱️ 30 ثانية</option>
+        <option value="45" selected>⏱️ 45 ثانية</option>
+        <option value="60">⏱️ 60 ثانية</option>
+        <option value="90">⏱️ 90 ثانية</option>
+      </select>
+      <button class="btn-light" id="soundToggleBtn" onclick="toggleSound()">🔊 الصوت: مفعل</button>
+      <button class="btn-light" onclick="openApiModal()">🔑 إعداد Gemini Live</button>
+      <button class="btn-light" onclick="openEditorModal()">⚙️ إدارة الأسئلة</button>
+      <button class="btn-accent" onclick="exportHtmlFile()">💾 تصدير index.html</button>
+      <button class="btn-light" onclick="window.print()">🖨️ طباعة / PDF</button>
+    </div>
+  </div>
+  <div class="scoreboard" id="scoreboard"></div>
+</header>
+
+<div class="container">
+  <!-- المرحلة 1: القرعة الكبرى -->
+  <section id="lotteryStage" class="card">
+    <span class="section-badge">المرحلة الأولى • قرعة الحظ للمجموعات</span>
+    <h2>🎲 اختيار المجموعات الثلاث المتنافسة (من أصل 13 مجموعة)</h2>
+    <p>تُعرض أدناه المجموعات الـ 13 مسمّاةً بالاسم الأول لقائد كل مجموعة. اضغط على زر السحب لاختيار 3 مجموعات عشوائياً.</p>
+    <div class="groups-grid" id="allGroupsGrid"></div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
+      <button class="btn-primary" id="drawTeamsBtn" onclick="runTeamsLottery()">🎲 ابدأ قرعة اختيار 3 مجموعات</button>
+      <button class="btn-secondary hidden" id="startContestBtn" onclick="startSection(0)">🚀 ابدأ الفقرة الأولى والشرح</button>
+    </div>
+  </section>
+
+  <!-- المرحلة 2: فقرات الشرح -->
+  <section id="explainStage" class="card hidden">
+    <span class="section-badge" id="secBadge">الفقرة 1 من 3</span>
+    <h2 id="secTitle"></h2>
+    <p id="secIntro"></p>
+    <div class="explain-grid" id="secDetails"></div>
+
+    <!-- وحدة الشرح المباشر عبر Gemini Live -->
+    <div class="gemini-box">
+      <div class="gemini-header">
+        <div>
+          <strong>✨ مساعد الدكتور الذكي — شرح الفقرة مباشرة (Gemini Live)</strong>
+          <span class="live-pill" id="liveStatusPill">جاهز للبث الحي</span>
+        </div>
+        <button class="btn-primary btn-sm" onclick="triggerGeminiLive('explain')">▶️ ابدأ شرح Gemini Live للفقرة</button>
+      </div>
+      <div class="gemini-actions">
+        <button class="btn-light" style="background:#4f46e5;" onclick="triggerGeminiLive('simplify')">💡 تبسيط للطلاب</button>
+        <button class="btn-light" style="background:#0d9488;" onclick="triggerGeminiLive('lab')">🧫 ربط عملي بالمختبر</button>
+        <button class="btn-light" style="background:#d97706;" onclick="triggerGeminiLive('debate')">🗣️ سؤال نقاشي للمجموعات</button>
+      </div>
+      <div class="gemini-input-row">
+        <input type="text" id="geminiCustomPrompt" placeholder="اكتب سؤالاً مباشراً حول هذه الفقرة ليقوم Gemini بشرحه فوراً...">
+        <button class="btn-secondary btn-sm" onclick="triggerGeminiLive('custom')">إرسال</button>
+      </div>
+      <div class="gemini-output" id="geminiOutput">اضغط على «ابدأ شرح Gemini Live للفقرة» لبث شرح صيدلاني تفاعلي مباشر أمام الطلاب.</div>
+    </div>
+
+    <div style="margin-top:18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+      <button class="btn-light" style="background:#64748b;" onclick="backToLottery()">↩️ العودة للقرعة</button>
+      <button class="btn-primary" onclick="startQuizForSection()">📝 الانتقال إلى أسئلة الفقرة (10 أسئلة)</button>
+    </div>
+  </section>
+
+  <!-- المرحلة 3: الأسئلة التفاعلية -->
+  <section id="quizStage" class="card hidden">
+    <div class="quiz-header">
+      <div>
+        <span class="section-badge" id="quizSecLabel">أسئلة الفقرة 1</span>
+        <h3 style="margin:4px 0 0;" id="quizCounterLabel">السؤال 1 من 10</h3>
+      </div>
+      <div class="timer-box">
+        <span>⏱️ المؤقت:</span>
+        <span class="timer-display" id="timerDisplay">45</span>
+        <button class="btn-secondary btn-sm" onclick="startTimer()">ابدأ</button>
+        <button class="btn-accent btn-sm" onclick="pauseTimer()">إيقاف</button>
+        <button class="btn-light btn-sm" style="background:#64748b;" onclick="resetTimer()">إعادة</button>
+      </div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="timerProgress"></div></div>
+
+    <!-- قرعة اختيار الطالب من المجموعة صاحبة الدور -->
+    <div class="student-picker">
+      <div>
+        <div>🎯 الدور الآن على: <strong id="activeTeamTitle" style="color:var(--primary);"></strong></div>
+        <div style="font-size:0.85rem;color:var(--muted);" id="teamMembersLine"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span class="picked-student" id="pickedStudentName">لم يتم سحب الطالب بعد</span>
+        <button class="btn-accent" id="pickStudentBtn" onclick="pickRandomStudent()">🎲 قرعة اختيار الطالب</button>
+      </div>
+    </div>
+
+    <h3 id="questionText" style="font-size:1.15rem;margin-top:10px;"></h3>
+    <div class="options-list" id="optionsList"></div>
+    <div class="rationale hidden" id="rationaleBox"></div>
+
+    <div style="margin-top:18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+      <button class="btn-light" style="background:#64748b;" onclick="returnToExplanation()">📖 مراجعة شرح الفقرة</button>
+      <button class="btn-primary hidden" id="nextQuestionBtn" onclick="nextQuestion()">السؤال التالي ⬅️</button>
+    </div>
+  </section>
+
+  <!-- المرحلة 4: منصة التتويج -->
+  <section id="finalStage" class="card hidden">
+    <span class="section-badge">النتائج النهائية للمسابقة</span>
+    <h2>🏆 منصة التتويج وإعلان المجموعات الفائزة</h2>
+    <p>أحسنت جميع المجموعات المشاركة في نقاش تحضير معلق البزموت والمغنيسيوم المضاد للحموضة.</p>
+    <div class="podium" id="podiumGrid"></div>
+    <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn-primary" onclick="location.reload()">🔄 مسابقة جديدة</button>
+      <button class="btn-secondary" onclick="window.print()">🖨️ حفظ النتائج PDF</button>
+    </div>
+  </section>
+</div>
+
+<!-- نافذة إعداد Gemini API -->
+<div class="modal-backdrop hidden" id="apiModal">
+  <div class="modal" style="max-width:520px;">
+    <h3>🔑 إعداد مفتاح Gemini API للبث الحي الحقيقي</h3>
+    <p style="font-size:0.9rem;color:var(--muted);">يُحفظ المفتاح محلياً في متصفحك فقط (`localStorage`) لتفعيل البث النصي المباشر (`Streaming`) أثناء شرح الفقرات.</p>
+    <div class="form-group">
+      <label>مفتاح Gemini API Key:</label>
+      <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy...">
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn-light" style="background:#64748b;" onclick="closeApiModal()">إغلاق</button>
+      <button class="btn-primary" onclick="saveApiKey()">حفظ المفتاح</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة إدارة وتحرير الأسئلة -->
+<div class="modal-backdrop hidden" id="editorModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3>⚙️ إدارة وتعديل الأسئلة مباشرة</h3>
+      <button class="btn-danger btn-sm" onclick="resetDefaultQuestions()">استعادة الافتراضي</button>
+    </div>
+    <div class="form-group" style="margin-top:10px;">
+      <label>اختر الفقرة:</label>
+      <select id="editorSectionSelect" onchange="renderEditorQuestions()">
+        <option value="0">الفقرة 1: مدخل المعلقات والهدف من التجربة</option>
+        <option value="1">الفقرة 2: التركيبة والنسب المئوية (% w/v)</option>
+        <option value="2">الفقرة 3: خطوات التحضير المعملي والـ Levigation</option>
+      </select>
+    </div>
+    <div id="editorQuestionsContainer"></div>
+    <hr style="margin:16px 0;">
+    <h4>➕ إضافة سؤال جديد للفقرة المختارة</h4>
+    <div class="form-group"><label>نص السؤال:</label><input type="text" id="newQText"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="form-group"><label>الخيار 1:</label><input type="text" id="newOpt0"></div>
+      <div class="form-group"><label>الخيار 2:</label><input type="text" id="newOpt1"></div>
+      <div class="form-group"><label>الخيار 3:</label><input type="text" id="newOpt2"></div>
+      <div class="form-group"><label>الخيار 4:</label><input type="text" id="newOpt3"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;">
+      <div class="form-group">
+        <label>رقم الإجابة الصحيحة:</label>
+        <select id="newCorrectIdx">
+          <option value="0">الخيار 1</option><option value="1">الخيار 2</option>
+          <option value="2">الخيار 3</option><option value="3">الخيار 4</option>
+        </select>
+      </div>
+      <div class="form-group"><label>التعليل العلمي:</label><input type="text" id="newRationale"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:12px;">
+      <button class="btn-secondary" onclick="addNewQuestion()">➕ إضافة السؤال</button>
+      <button class="btn-primary" onclick="closeEditorModal()">حفظ وإغلاق</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ALL_GROUPS = [
+  { id: 1, leader: "غيداء", members: ["غيداء", "ملاك", "روان", "عبير", "فرح"] },
+  { id: 2, leader: "مروى", members: ["مروى", "منار", "منتهى", "ثريا", "هيام"] },
+  { id: 3, leader: "ساره محمد", members: ["ساره محمد", "أذكار", "ريام بشير", "منى امين", "افراح"] },
+  { id: 4, leader: "روى", members: ["روى", "راقية", "سماح", "آية", "زينب غسان عبدالغني"] },
+  { id: 5, leader: "جواهر", members: ["جواهر", "ريام علي", "اسماء", "منيه", "مرام"] },
+  { id: 6, leader: "شهاب", members: ["شهاب", "جهاد", "صالح محمد", "محمد سلطان", "ايمن فهمي"] },
+  { id: 7, leader: "زهوة", members: ["زهوة", "عيشه محمد علي", "لمياء", "وعد", "ياسمين", "شذى"] },
+  { id: 8, leader: "ايمن عبدالخالق", members: ["ايمن عبدالخالق", "محمد عبدالغني", "عيسى مسعد", "عبدالرحمن محمد علي", "عبدالسلام"] },
+  { id: 9, leader: "عبدالله بن عبدالله", members: ["عبدالله بن عبدالله", "عزالدين", "مبارك", "احمد عبدالله احمد", "عبد مثنى"] },
+  { id: 10, leader: "رسل", members: ["رسل", "سميرة", "منى فهمي", "انتصار", "آلاء", "نوارة"] },
+  { id: 11, leader: "جنين", members: ["جنين", "شهد", "بشرى", "ربى", "اريحا"] },
+  { id: 12, leader: "انس", members: ["انس", "العزعبدالسلام", "اسامه مراد", "شاكر", "ابراهيم انيس"] },
+  { id: 13, leader: "عمرو عبدالعزيز", members: ["عمرو عبدالعزيز", "محمد شمسان", "عبد الرحمن طه"] }
+];
+
+const SECTIONS_DATA = [
+  {
+    title: "الفقرة الأولى: مدخل عام في المعلقات والهدف من التجربة",
+    intro: "المعلق الصيدلاني (Pharmaceutical Suspension) هو نظام منتشر غير متجانس تتوزع فيه دقائق صلبة غير ذائبة في وسط سائل مائي (Vehicle). وتهدف التجربة إلى تحضير 100 مل من معلق فموي مضاد للحموضة وفق دستور الأدوية (BP/USP).",
+    cards: [
+      { h: "الشكل الدوائي", p: "معلق فموي مائي (Aqueous Oral Suspension) يتطلب رجّاً جيداً قبل الاستخدام لضمان تجانس الجرعة." },
+      { h: "المواد الفعالة المزدوجة", p: "الجمع بين كربونات البزموت (ملطف وقابض) وثلاثي سيليكات المغنيسيوم (مضاد حموضة ممتد المفعول)." },
+      { h: "تقنية السحق (Levigation)", p: "تصغير حجم الدقائق وترطيبها لمنع التكتل الصلب (Anti-caking) وتسهيل إعادة الانتشار (Resuspendability)." }
+    ],
+    liveFallback: "أهلاً بكم طلابي الأعزاء في شرح الفقرة الأولى:
+• المعلق الدوائي نظام ثنائي الطور: طور صلب غير ذائب (المواد الفعالة) وطور سائل مستمر (الماء المنقى).
+• التحدي الفيزيائي الأكبر في المعلقات هو الجاذبية الأرضية التي تدفع الدقائق للترسب؛ لذا نستخدم تقنية السحق الناعم (Levigation) وعامل التعليق.
+• إذا ترسبت الدقائق والتحمت بقاع العبوة مكونة كتلة صلبة لا تتفكك بالرج تسمى هذه الظاهرة (Caking) وهي مرفوضة صيدلانياً."
+  },
+  {
+    title: "الفقرة الثانية: التركيبة الصيدلانية والنسب المئوية (% w/v)",
+    intro: "تعتمد الصياغة لتحضير دفعة بحجم 100 مل على حسابات دقيقة تجمع بين المواد الفعالة غير الذائبة والسواغات المثبتة والحافظة والمعدّلة للوسط.",
+    cards: [
+      { h: "Bismuth Carbonate (3.0 جم / 3%)", p: "مادة فعالة غير ذائبة تعمل كعامل قابض ومغلف وملطف لجدار المعدة المتهيج." },
+      { h: "Magnesium Trisilicate (3.0 جم / 3%)", p: "مادة فعالة مضادة لحموضة المعدة تتميز بمفعول متدرج وممتد مقارنة بمضادات الحموضة الذائبة." },
+      { h: "Compound Tragacanth (2.0 جم / 2%)", p: "عامل معلق ومكثف للقوام يرفع لزوجة الوسط المائي فيبطئ سرعة الترسيب." },
+      { h: "Citric Acid (0.5%) & Sodium Benzoate (0.2%)", p: "حمض الستريك يعدّل الـ pH ويحسن الثباتية، وبنزوات الصوديوم تحمي المستحضر المائي من النمو الميكروبي." }
+    ],
+    liveFallback: "لنتأمل معاً هندسة التركيبة في 100 مل:
+• مجموع المواد الصلبة غير الذائبة (البزموت 3 جم + المغنيسيوم 3 جم) يساوي 6 جم، أي 6% من حجم المستحضر.
+• وجود 2% من مسحوق الكثيراء المركب يوفر شبكة لزوجة تمنع سرعة هبوط الجسيمات وفق قانون ستوكس (Stokes' Law).
+• لماذا أضفنا بنزوات الصوديوم (0.2%)؟ لأن الصموغ الطبيعية مثل الكثيراء مع الماء تمثل بيئة خصبة لنمو الفطريات والبكتيريا."
+  },
+  {
+    title: "الفقرة الثالثة: خطوات التحضير المعملي المتسلسلة",
+    intro: "يُعد الترتيب المخبري في تحضير المعلقات حاسماً لتفادي تكتل الصمغ المعلق وضمان عدم فقدان أي جزء من الوزن الفعال أثناء النقل.",
+    cards: [
+      { h: "1. الخلط والتنعيم الجاف (Dry Blending)", p: "وزن البزموت (3 جم) والمغنيسيوم (3 جم) والكثيراء (2 جم) في هاون جاف وطحنها معاً لتوزيع الصمغ وتصغير الدقائق." },
+      { h: "2. السحق والابتلال (Levigation)", p: "إذابة بنزوات الصوديوم وحمض الستريك في ~20 مل ماء مقطر، ثم الإضافة التدريجية للهاون لتكوين معجون ناعم متجانس." },
+      { h: "3. تكوين المعلق (Suspension Formation)", p: "إضافة بقية السائل تدريجياً مع التقليب المستمر حتى يتكون سائل حليبي متجانس قابل للصب." },
+      { h: "4. التعديل والتعبئة", p: "النقل لمخبار مدرج سعة 100 مل، وغسل الهاون بكمية صغيرة من الماء المقطر وإضافتها، ثم الإكمال إلى 100 مل بدقة." }
+    ],
+    liveFallback: "انتبهوا جيداً لهذه التركات المخبرية في خطوات التحضير:
+• قاعدة ذهبية: يجب أن يكون الهاون والمدق جافين تماماً في الخطوة الأولى! لأن ملامسة الكثيراء للماء فجأة قبل خلطها بالمساحيق تُكوّن كتلاً هلامية صعبة التفتيت.
+• مرحلة المعجون الناعم (Smooth Paste) في الـ Levigation هي أهم خطوة لطرد الهواء المحصور حول الدقائق الصلبة وتغليفها بالسائل.
+• غسل الهاون وإضافة ماء الغسل للمخبار المدرج يضمن دقة التركيز النهائي 100%."
+  }
+];
+
+const DEFAULT_QUESTIONS = [
+  // Section 0 (10 questions)
+  [
+    { q: "ما هو الشكل الدوائي للمستحضر المحضر في هذه التجربة؟", opts: ["محلول فموي رائق", "معلق فموي مائي (Aqueous Oral Suspension)", "مستحلب زيتي", "إكسير كحولي"], ans: 1, exp: "المستحضر يتكون من دقائق صلبة غير ذائبة منتشرة في وسط مائي." },
+    { q: "ما حجم الدفعة القياسية (Batch Size) المحددة في التقرير المعملي؟", opts: ["50 مل", "100 مل", "250 مل", "500 مل"], ans: 1, exp: "حددت الورقة المخبرية تحضير 100 مل وفق توجيهات BP/USP." },
+    { q: "ما المقصود بمصطلح Resuspendability في تقييم المعلقات؟", opts: ["ذوبان الدواء كلياً في الماء", "سهولة إعادة انتشار الدقائق بالتجانس عند الرج", "تغير لون المعلق عند التسخين", "تبخر المذيب المائي"], ans: 1, exp: "تعني قدرة الراسب على العودة لحالة الانتشار المتجانس بسهولة عند رج العبوة." },
+    { q: "ما الظاهرة الفيزيائية غير المرغوبة التي يسعى التحضير لمنعها عبر Anti-caking؟", opts: ["تكون طبقة صلبة ملتصقة بقاع العبوة لا تتفكك بالرج", "زيادة ذوبانية البزموت", "تطاير حمض الستريك", "انخفاض لزوجة الماء"], ans: 0, exp: "الـ Caking هو التحام الدقائق المترسبة في القاع مكونة كتلة صلبة يصعب إعادة توزيعها." },
+    { q: "ما المرجع الفارماكوبي المعتمد في بروتوكول هذه التجربة؟", opts: ["BP / USP Directives", "ISO 9001 فقط", "FDA Cosmetics", "WHO Food Code"], ans: 0, exp: "التجربة مستندة إلى دستور الأدوية البريطاني والأمريكي (BP / USP)." },
+    { q: "لماذا يُصنف المعلق الصيدلاني كنظام غير متجانس (Heterogeneous System)؟", opts: ["لأنه يتكون من طور صلب غير ذائب وطور سائل مستمر", "لأنه يحتوي على غازات مضغوطة", "لأن جميع مكوناته سائلة", "لأنه عديم اللون"], ans: 0, exp: "وجود طورين مختلفين فيزيائياً (صلب منتشر في سائل) يجعله نظاماً غير متجانس." },
+    { q: "ما الهدف العلاجي المشترك للمستحضر النهائي؟", opts: ["مضاد حيوي واسع الطيف", "مهدئ ومضاد لحموضة المعدة", "خافض للحرارة", "مدر للبول"], ans: 1, exp: "يجمع بين التهدئة الموضعية للمعدة ومعادلة الحموضة." },
+    { q: "ما الوظيفة الأساسية لتقنية Levigation المذكورة في الهدف؟", opts: ["تسخين السوائل لدرجة الغليان", "الطحن والسحق الناعم لتصغير الدقائق وتحسين ابتلالها", "ترشيح الدقائق الصلبة والتخلص منها", "تجميد المعلق"], ans: 1, exp: "تساعد الـ Levigation على تقليل حجم الجسيمات وترطيبها بالسائل." },
+    { q: "أي عبارة تصف تعليمات الاستخدام الصحيحة للمريض عند صرف هذا المستحضر؟", opts: ["يُحفظ في الفريزر", "تُرج العبوة جيداً قبل كل جرعة", "يُصفى قبل الشرب", "يُستخدم موضعياً على الجلد"], ans: 1, exp: "يجب رج المعلقات جيداً قبل الاستعمال لضمان أخذ جرعة دقيقة ومتجانسة." },
+    { q: "ما العلاقة بين حجم الدقائق الصلبة وثباتية المعلق؟", opts: ["تصغير الدقائق وتجانسها يبطئ سرعة الترسيب", "زيادة حجم الدقائق تمنع الترسيب", "لا علاقة لحجم الدقائق بالترسيب", "الدقائق الكبيرة تذوب تلقائياً"], ans: 0, exp: "وفق قانون ستوكس، تقليل نصف قطر الجسيمات يقلل سرعة ترسيبها بشكل ملحوظ." }
+  ],
+  // Section 1 (10 questions)
+  [
+    { q: "ما كمية كربونات البزموت (Bismuth Carbonate) اللازمة لتحضير 100 مل؟", opts: ["0.5 جم", "2.0 جم", "3.0 جم", "5.0 جم"], ans: 2, exp: "نسبتها 3.0% w/v أي 3.0 جم لكل 100 مل." },
+    { q: "ما الدور العلاجي لكربونات البزموت في هذه الصيغة؟", opts: ["مادة حافظة", "مادة فعالة قابضة وملطفة لجدار المعدة", "عامل مكثف للقوام", "معدل للون"], ans: 1, exp: "تعمل كعامل قابض ومغلف يحمي ويلطف بطانة المعدة." },
+    { q: "ما ميزة ثلاثي سيليكات المغنيسيوم (Magnesium Trisilicate) كمضاد للحموضة؟", opts: ["ممتد المفعول", "يذوب فوراً في الماء", "يعمل كمادة حافظة", "يزيد حموضة المعدة"], ans: 0, exp: "يمتاز بمفعول مضاد للحموضة متدرج وممتد." },
+    { q: "ما وظيفة مسحوق الكثيراء المركب (Compound Tragacanth Powder)؟", opts: ["مادة فعالة ضد الألم", "عامل معلق ومكثف للقوام (Suspending Agent)", "مذيب عضوي", "مادة مطهرة"], ans: 1, exp: "يرفع لزوجة الوسط المائي لإبطاء ترسيب الدقائق الصلبة." },
+    { q: "كم تبلغ النسبة المئوية (% w/v) لمسحوق الكثيراء المركب في التركيبة؟", opts: ["0.2%", "0.5%", "2.0%", "3.0%"], ans: 2, exp: "يُستخدم بمقدار 2.0 جم في 100 مل أي بنسبة 2.0% w/v." },
+    { q: "ما الوظيفة الصيدلانية لأحادي هيدرات حمض الستريك (0.5 جم)؟", opts: ["معدل طفيف للـ pH ومحسن للثباتية", "عامل معلق رئيسي", "مضاد للحموضة قوي", "مادة ملونة"], ans: 0, exp: "يضبط حموضة الوسط بشكل طفيف ويعزز ثباتية التركيبة." },
+    { q: "ما المادة المستخدمة كمادة حافظة (Preservative) في المستحضر؟", opts: ["كربونات البزموت", "بنزوات الصوديوم (Sodium Benzoate)", "ثلاثي سيليكات المغنيسيوم", "الماء المنقى"], ans: 1, exp: "تُضاف بنزوات الصوديوم بنسبة 0.2% لحماية المستحضر من النمو الميكروبي." },
+    { q: "لماذا تُعد إضافة بنزوات الصوديوم ضرورية جداً في هذه الصيغة تحديداً؟", opts: ["لأن وجود الماء والصمغ الطبيعي (الكثيراء) يشجع نمو الميكروبات", "لإذابة كربونات البزموت", "لزيادة وزن العبوة", "لإعطاء طعم مر"], ans: 0, exp: "المستحضرات المائية المحتوية على صموغ طبيعية معرضة للتلوث الفطري والبكتيري." },
+    { q: "كم يبلغ مجموع أوزان المساحيق الجافة الثلاثة التي توزن في البداية؟", opts: ["6.0 جم", "8.0 جم", "8.7 جم", "10.0 جم"], ans: 1, exp: "3.0 جم بزموت + 3.0 جم مغنيسيوم + 2.0 جم كثيراء = 8.0 جم." },
+    { q: "ما هو الوسط الأساسي (Vehicle) الذي يُكمل به الحجم إلى 100 مل؟", opts: ["كحول إيثيلي 95%", "زيت البرافين", "الماء المنقى (Purified Water)", "الجلسرين النقي"], ans: 2, exp: "الماء المنقى هو مذيب ووسط الانتشار الأساسي في المعلق المائي." }
+  ],
+  // Section 2 (10 questions)
+  [
+    { q: "ما الشرط الأساسي في الهاون والمدق عند بدء خطوة الخلط الجاف (Dry Blending)؟", opts: ["أن يكونا مبللين بالماء", "أن يكونا جافين ونظيفين تماماً", "أن يكونا مسخنين لدرجة 80 مئوية", "أن يُدهنا بالزيت"], ans: 1, exp: "الرطوبة المبكرة تسبب تكتل مسحوق الكثيراء على شكل كتل هلامية صعبة التفتيت." },
+    { q: "أي المواد التالية تُخلط جافة معاً في الخطوة الأولى؟", opts: ["البزموت + المغنيسيوم + الكثيراء", "حمض الستريك + بنزوات الصوديوم + الماء", "البزموت + الماء فقط", "الكثيراء + بنزوات الصوديوم فقط"], ans: 0, exp: "تُطحن المساحيق الثلاثة غير الذائبة/المعلقة جافة لضمان توزيع الصمغ بين الدقائق." },
+    { q: "أين تُذاب بنزوات الصوديوم وحمض الستريك قبل إضافتهما للهاون؟", opts: ["في نحو 20 مل من الماء المقطر", "في 100 مل كاملة دفعة واحدة", "لا يُذابان بل يُتركان جافين", "في الكحول"], ans: 0, exp: "يُذابان في ~20 مل من الماء المقطر لاستخدام المحلول في عملية السحق والابتلال." },
+    { q: "ما القوام الناتج المطلوب في نهاية خطوة السحق والابتلال (Levigation)؟", opts: ["محلول شفاف تماماً", "معجون ناعم متجانس (Smooth Paste)", "مسحوق جاف متطاير", "كتلة صلبة متحجرة"], ans: 1, exp: "الإضافة التدريجية للسائل مع الطحن المستمر تكوّن معجوناً ناعماً يطرد الهواء." },
+    { q: "كيف يُضاف باقي المذيب المائي في خطوة تكوين المعلق (Suspension Formation)؟", opts: ["دفعة واحدة بسرعة", "تدريجياً إلى المعجون مع التقليب المستمر", "بالتقطير البطيء على مدار يومين", "بعد تعبئة المعجون في الزجاجة"], ans: 1, exp: "الإضافة التدريجية تحافظ على تجانس القوام وتمنع انفصال الطور الصلب." },
+    { q: "ما الأداة الزجاجية المستخدمة لضبط الحجم النهائي إلى 100 مل بدقة؟", opts: ["دورق مخروطي غير مدرج", "مخبار مدرج سعة 100 مل", "بيكر سعة 500 مل", "أنبوبة اختبار"], ans: 1, exp: "يُنقل المعلق إلى مخبار مدرج سعة 100 مل لضبط الحجم بدقة." },
+    { q: "لماذا نقوم بغسل الهاون بكمية صغيرة من الماء المقطر وإضافتها للمخبار المدرج؟", opts: ["لتنظيف الهاون فقط", "لضمان نقل كامل كمية المواد الفعالة والمعلقة دون نقصان التركيز", "لتخفيف اللون الأبيض", "لزيادة حجم المستحضر إلى 150 مل"], ans: 1, exp: "يبقى جزء من المعجون عالقاً بجدار الهاون والمدق، وغسله يحافظ على دقة الجرعة." },
+    { q: "ماذا يحدث لو أُضيف كامل حجم الماء (100 مل) دفعة واحدة فوق المساحيق الجافة؟", opts: ["يتكون معلق مثالي بسرعة", "تتكتل الكثيراء وتطفو دقائق غير مبللة محاطة بالهواء", "تذوب كربونات البزموت", "يتبخر الماء"], ans: 1, exp: "الإضافة المفاجئة تمنع الابتلال الجيد وتسبب تكتل الصمغ وضعف التجانس." },
+    { q: "ما الوصف البصري للمستحضر المتكون بعد إتمام خطوة تكوين المعلق؟", opts: ["سائل حليبي معلق قابل للصب", "جل سميك غير قابل للصب", "سائل أزرق شفاف", "راسب رملي منفصل تماماً"], ans: 0, exp: "يتحول المعجون بالتخفيف التدريجي إلى سائل حليبي متجانس قابل للصب." },
+    { q: "في أي نوع من العبوات يُعبأ المستحضر النهائي وفق التقرير؟", opts: ["كيس ورقي", "عبوة زجاجية محكمة الغلق", "أنبوب مرهم معدني", "طبق بتري مفتوح"], ans: 1, exp: "يُعبأ في عبوة زجاجية محكمة الغلق لمنع التبخر والتلوث وتسهيل الرج." }
+  ]
+];
+
+let questionsData = JSON.parse(localStorage.getItem('pharm_questions_v2')) || JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+let selectedTeams = [];
+let activeTeamIdx = 0;
+let currentSectionIdx = 0;
+let currentQuestionIdx = 0;
+let usedStudentsPerTeam = {};
+let pickedStudentCurrentQ = false;
+let answeredCurrentQ = false;
+
+let defaultDuration = 45;
+let timeLeft = 45;
+let timerInterval = null;
+let soundEnabled = true;
+
+// Audio Synthesizer (No external files needed)
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playTone(freq, type, duration, delay = 0) {
+  if (!soundEnabled) return;
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+  gain.gain.setValueAtTime(0.15, audioCtx.currentTime + delay);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(audioCtx.currentTime + delay);
+  osc.stop(audioCtx.currentTime + delay + duration);
+}
+function sfxTick() { playTone(520, 'sine', 0.06); }
+function sfxWin() { playTone(523, 'triangle', 0.14, 0); playTone(659, 'triangle', 0.14, 0.12); playTone(784, 'triangle', 0.28, 0.24); }
+function sfxWrong() { playTone(240, 'sawtooth', 0.22, 0); playTone(180, 'sawtooth', 0.3, 0.18); }
+function sfxTimeUp() { playTone(440, 'square', 0.18, 0); playTone(330, 'square', 0.35, 0.2); }
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊 الصوت: مفعل' : '🔇 الصوت: مكتوم';
+}
+
+// Confetti Animation
+function launchConfetti() {
+  const canvas = document.getElementById('confettiCanvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const pieces = Array.from({ length: 85 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * -canvas.height,
+    w: 8 + Math.random() * 6,
+    h: 8 + Math.random() * 6,
+    color: ['#f59e0b', '#10b981', '#3b82f6', '#ef4444', '#8b5cf6'][Math.floor(Math.random() * 5)],
+    vy: 3 + Math.random() * 4,
+    vx: -2 + Math.random() * 4
+  }));
+  let frames = 0;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x, p.y, p.w, p.h);
+    });
+    if (++frames < 110) requestAnimationFrame(draw);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  draw();
+}
+
+// Initialize Groups Grid
+function renderAllGroups() {
+  const grid = document.getElementById('allGroupsGrid');
+  grid.innerHTML = ALL_GROUPS.map(g => `
+    <div class="group-chip" id="gchip-${g.id}">
+      <div>مجموعة ${g.leader}</div>
+      <small style="color:var(--muted);font-weight:400;">(${g.members.length} طلاب)</small>
+    </div>
+  `).join('');
+}
+renderAllGroups();
+
+function runTeamsLottery() {
+  const btn = document.getElementById('drawTeamsBtn');
+  btn.disabled = true;
+  let steps = 0;
+  const interval = setInterval(() => {
+    document.querySelectorAll('.group-chip').forEach(c => c.classList.remove('highlight'));
+    const rand = ALL_GROUPS[Math.floor(Math.random() * ALL_GROUPS.length)];
+    document.getElementById(`gchip-${rand.id}`).classList.add('highlight');
+    sfxTick();
+    if (++steps > 22) {
+      clearInterval(interval);
+      document.querySelectorAll('.group-chip').forEach(c => c.classList.remove('highlight', 'selected'));
+      const shuffled = [...ALL_GROUPS].sort(() => Math.random() - 0.5);
+      selectedTeams = shuffled.slice(0, 3).map(t => ({ ...t, score: 0 }));
+      selectedTeams.forEach(t => document.getElementById(`gchip-${t.id}`).classList.add('selected'));
+      usedStudentsPerTeam = {};
+      selectedTeams.forEach(t => usedStudentsPerTeam[t.id] = []);
+      activeTeamIdx = 0;
+      renderScoreboard();
+      sfxWin();
+      launchConfetti();
+      btn.disabled = false;
+      btn.textContent = '🔄 إعادة القرعة';
+      document.getElementById('startContestBtn').classList.remove('hidden');
+    }
+  }, 85);
+}
+
+function renderScoreboard() {
+  const sb = document.getElementById('scoreboard');
+  if (!selectedTeams.length) { sb.innerHTML = ''; return; }
+  sb.innerHTML = selectedTeams.map((t, idx) => `
+    <div class="score-card ${idx === activeTeamIdx ? 'active-turn' : ''}">
+      <div class="score-info">
+        <div class="team-name">مجموعة ${t.leader}</div>
+        <div class="turn-tag">${idx === activeTeamIdx ? '🎯 الدور الحالي' : 'في الانتظار'}</div>
+      </div>
+      <div class="score-controls">
+        <button class="btn-light btn-sm" onclick="adjustScore(${idx}, -1)">-</button>
+        <span class="score-val">${t.score}</span>
+        <button class="btn-light btn-sm" onclick="adjustScore(${idx}, 1)">+</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function adjustScore(idx, delta) {
+  selectedTeams[idx].score = Math.max(0, selectedTeams[idx].score + delta);
+  renderScoreboard();
+}
+
+function hideAllStages() {
+  ['lotteryStage', 'explainStage', 'quizStage', 'finalStage'].forEach(id => document.getElementById(id).classList.add('hidden'));
+}
+
+function backToLottery() {
+  pauseTimer();
+  hideAllStages();
+  document.getElementById('lotteryStage').classList.remove('hidden');
+}
+
+function startSection(secIdx) {
+  pauseTimer();
+  currentSectionIdx = secIdx;
+  hideAllStages();
+  document.getElementById('explainStage').classList.remove('hidden');
+  const sec = SECTIONS_DATA[secIdx];
+  document.getElementById('secBadge').textContent = `الفقرة ${secIdx + 1} من ${SECTIONS_DATA.length}`;
+  document.getElementById('secTitle').textContent = sec.title;
+  document.getElementById('secIntro').textContent = sec.intro;
+  document.getElementById('secDetails').innerHTML = sec.cards.map(c => `
+    <div class="explain-item"><h4>${c.h}</h4><p style="margin:0;font-size:0.92rem;">${c.p}</p></div>
+  `).join('');
+  document.getElementById('geminiOutput').textContent = 'اضغط على «ابدأ شرح Gemini Live للفقرة» لبث شرح صيدلاني تفاعلي مباشر أمام الطلاب.';
+  document.getElementById('liveStatusPill').textContent = 'جاهز للبث الحي';
+}
+
+function returnToExplanation() {
+  pauseTimer();
+  startSection(currentSectionIdx);
+}
+
+// Gemini Live Streaming Logic
+let streamAbortController = null;
+async function triggerGeminiLive(mode) {
+  const sec = SECTIONS_DATA[currentSectionIdx];
+  const out = document.getElementById('geminiOutput');
+  const pill = document.getElementById('liveStatusPill');
+  const customInput = document.getElementById('geminiCustomPrompt').value.trim();
+  const apiKey = localStorage.getItem('gemini_api_key') || '';
+
+  if (streamAbortController) streamAbortController.abort();
+  out.textContent = '';
+  pill.textContent = '🔴 LIVE STREAMING...';
+
+  let userInstruction = '';
+  if (mode === 'explain') userInstruction = `اشرح هذه الفقرة بأسلوب دكتور في علم الصيدلانية لطلاب الصيدلة بشكل واضح ومنظم في نقاط موجزة: ${sec.title} - ${sec.intro}`;
+  else if (mode === 'simplify') userInstruction = `بسّط مفاهيم هذه الفقرة بمثال عملي سهل الفهم للطلاب: ${sec.title} - ${sec.intro}`;
+  else if (mode === 'lab') userInstruction = `ما الأخطاء المخبرية الشائعة المرتبطة بهذه الفقرة وكيف نتجنبها في المختبر؟ ${sec.title}`;
+  else if (mode === 'debate') userInstruction = `اطرح سؤالاً نقاشياً تحليلياً واحداً للمجموعات الطلابية حول هذه الفقرة مع تلميح للإجابة: ${sec.title}`;
+  else if (mode === 'custom') userInstruction = customInput || `اشرح بإيجاز: ${sec.title}`;
+
+  if (!apiKey) {
+    // Live word-by-word streaming fallback
+    let fallbackText = sec.liveFallback;
+    if (mode === 'simplify') fallbackText = `💡 تبسيط سريع للطلاب:
+تخيل أن لديك رملاً ناعماً في كوب ماء؛ إذا تركته سيهبط للقاع فوراً. في الصيدلة نستخدم السحق الناعم (Levigation) لتنعيم الحبيبات، ونضيف صمغ الكثيراء لجعل الماء أكثر لزوجة فيحمل الحبيبات أطول فترة ممكنة!`;
+    else if (mode === 'lab') fallbackText = `🧫 تنبيهات المختبر لهذه الفقرة:
+1. تأكد من دقة الوزن بالميزان الحساس (خاصة بنزوات الصوديوم 0.2 جم).
+2. لا تضف الماء دفعة واحدة حتى لا يتكتل الصمغ.
+3. لا تنسَ غسل الهاون وإضافة ماء الغسل للمخبار المدرج قبل إكمال الحجم إلى 100 مل.`;
+    else if (mode === 'debate') fallbackText = `🗣️ سؤال نقاشي للمجموعات:
+لو نسي الطالب إضافة مسحوق الكثيراء المركب أثناء التحضير، ما الذي سيحدث للمستحضر خلال 10 دقائق على الرف؟ وكيف يؤثر ذلك على جرعة المريض؟`;
+    else if (mode === 'custom' && customInput) fallbackText = `✨ إجابة مباشرة حول سؤالك ("${customInput}"):
+في تحضير معلق البزموت والمغنيسيوم (100 مل)، يعتمد نجاح الصيغة على التوازن بين تصغير حجم الدقائق بالـ Levigation ورفع لزوجة الوسط بالكثيراء (2%) مع ضبط الـ pH وحماية الوسط ببنزوات الصوديوم (0.2%). (للحصول على إجابات مفتوحة غير محدودة أضف مفتاح Gemini API من الزر العلوي).`;
+
+    const words = fallbackText.split(' ');
+    let i = 0;
+    const simTimer = setInterval(() => {
+      if (i < words.length) {
+        out.textContent += (i === 0 ? '' : ' ') + words[i++];
+      } else {
+        clearInterval(simTimer);
+        pill.textContent = '✅ اكتمل البث الحي';
+      }
+    }, 45);
+    return;
+  }
+
+  try {
+    streamAbortController = new AbortController();
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: streamAbortController.signal,
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: `أنت دكتور أكاديمي في مادة علم الصيدلانية (Pharmaceutics). أجب باللغة العربية بأسلوب علمي واضح ومباشر.
+${userInstruction}` }] }]
+      })
+    });
+    if (!res.ok) throw new Error('تعذر الاتصال بـ Gemini API — تحقق من صلاحية المفتاح.');
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      const chunk = decoder.decode(value, { stream: true });
+      chunk.split('
+').forEach(line => {
+        if (line.startsWith('data: ')) {
+          try {
+            const json = JSON.parse(line.slice(6));
+            const txt = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (txt) out.textContent += txt;
+          } catch (_) {}
+        }
+      });
+    }
+    pill.textContent = '✅ اكتمل البث الحي';
+  } catch (err) {
+    if (err.name !== 'AbortError') {
+      out.textContent = `⚠️ ${err.message}`;
+      pill.textContent = '⚠️ تنبيه';
+    }
+  }
+}
+
+// Quiz & Per-Question Student Lottery
+function startQuizForSection() {
+  currentQuestionIdx = 0;
+  hideAllStages();
+  document.getElementById('quizStage').classList.remove('hidden');
+  loadQuestion();
+}
+
+function loadQuestion() {
+  const qList = questionsData[currentSectionIdx];
+  const qObj = qList[currentQuestionIdx];
+  pickedStudentCurrentQ = false;
+  answeredCurrentQ = false;
+
+  document.getElementById('quizSecLabel').textContent = `أسئلة الفقرة ${currentSectionIdx + 1}`;
+  document.getElementById('quizCounterLabel').textContent = `السؤال ${currentQuestionIdx + 1} من ${qList.length}`;
+  document.getElementById('questionText').textContent = qObj.q;
+  document.getElementById('rationaleBox').classList.add('hidden');
+  document.getElementById('nextQuestionBtn').classList.add('hidden');
+
+  const team = selectedTeams[activeTeamIdx];
+  document.getElementById('activeTeamTitle').textContent = `مجموعة ${team.leader}`;
+  document.getElementById('teamMembersLine').textContent = `أعضاء المجموعة: ${team.members.join(' • ')}`;
+  document.getElementById('pickedStudentName').textContent = 'اضغط السحب لاختيار الطالب المجيب';
+  document.getElementById('pickStudentBtn').disabled = false;
+
+  const optsDiv = document.getElementById('optionsList');
+  optsDiv.innerHTML = qObj.opts.map((opt, idx) => `
+    <button class="option-btn" onclick="selectAnswer(${idx})">${idx + 1}. ${opt}</button>
+  `).join('');
+
+  renderScoreboard();
+  resetTimer();
+}
+
+function pickRandomStudent() {
+  const team = selectedTeams[activeTeamIdx];
+  const btn = document.getElementById('pickStudentBtn');
+  const display = document.getElementById('pickedStudentName');
+  btn.disabled = true;
+
+  let pool = team.members.filter(m => !usedStudentsPerTeam[team.id].includes(m));
+  if (pool.length === 0) {
+    usedStudentsPerTeam[team.id] = [];
+    pool = [...team.members];
+  }
+
+  let spins = 0;
+  const spinTimer = setInterval(() => {
+    const rnd = team.members[Math.floor(Math.random() * team.members.length)];
+    display.textContent = `🎲 ${rnd}...`;
+    sfxTick();
+    if (++spins > 14) {
+      clearInterval(spinTimer);
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      usedStudentsPerTeam[team.id].push(chosen);
+      display.textContent = `🎤 الطالب المختار: ${chosen}`;
+      pickedStudentCurrentQ = true;
+      btn.disabled = false;
+      sfxWin();
+      startTimer();
+    }
+  }, 75);
+}
+
+function selectAnswer(chosenIdx) {
+  if (answeredCurrentQ) return;
+  answeredCurrentQ = true;
+  pauseTimer();
+
+  const qObj = questionsData[currentSectionIdx][currentQuestionIdx];
+  const buttons = document.querySelectorAll('.option-btn');
+  buttons.forEach((b, idx) => {
+    b.disabled = true;
+    if (idx === qObj.ans) b.classList.add('correct');
+    else if (idx === chosenIdx) b.classList.add('wrong');
+  });
+
+  if (chosenIdx === qObj.ans) {
+    selectedTeams[activeTeamIdx].score += 1;
+    sfxWin();
+    launchConfetti();
+  } else {
+    sfxWrong();
+  }
+  renderScoreboard();
+
+  const ratBox = document.getElementById('rationaleBox');
+  ratBox.innerHTML = `<strong>التوضيح العلمي:</strong> ${qObj.exp || 'إجابة معتمدة وفق بروتوكول التجربة.'}`;
+  ratBox.classList.remove('hidden');
+  document.getElementById('nextQuestionBtn').classList.remove('hidden');
+}
+
+function nextQuestion() {
+  activeTeamIdx = (activeTeamIdx + 1) % selectedTeams.length;
+  const qList = questionsData[currentSectionIdx];
+  if (currentQuestionIdx + 1 < qList.length) {
+    currentQuestionIdx++;
+    loadQuestion();
+  } else if (currentSectionIdx + 1 < SECTIONS_DATA.length) {
+    startSection(currentSectionIdx + 1);
+  } else {
+    showFinalPodium();
+  }
+}
+
+function showFinalPodium() {
+  pauseTimer();
+  hideAllStages();
+  document.getElementById('finalStage').classList.remove('hidden');
+  const sorted = [...selectedTeams].sort((a, b) => b.score - a.score);
+  const medals = ['🥇 المركز الأول', '🥈 المركز الثاني', '🥉 المركز الثالث'];
+  document.getElementById('podiumGrid').innerHTML = sorted.map((t, idx) => `
+    <div class="podium-card ${idx === 0 ? 'first' : ''}">
+      <div style="font-size:1.2rem;font-weight:800;">${medals[idx] || ''}</div>
+      <h3 style="margin:8px 0;">مجموعة ${t.leader}</h3>
+      <div style="font-size:2rem;font-weight:900;color:var(--primary);">${t.score} نقطة</div>
+      <p style="font-size:0.85rem;color:var(--muted);margin-top:8px;">الأعضاء: ${t.members.join('، ')}</p>
+    </div>
+  `).join('');
+  sfxWin();
+  launchConfetti();
+}
+
+// Timer Functions
+function changeDefaultDuration() {
+  defaultDuration = parseInt(document.getElementById('timerDurationSelect').value, 10);
+  resetTimer();
+}
+function updateTimerUI() {
+  const disp = document.getElementById('timerDisplay');
+  const bar = document.getElementById('timerProgress');
+  disp.textContent = timeLeft;
+  const pct = Math.max(0, (timeLeft / defaultDuration) * 100);
+  bar.style.width = pct + '%';
+  disp.classList.remove('timer-warn', 'timer-danger');
+  bar.style.background = 'var(--secondary)';
+  if (timeLeft <= 5) { disp.classList.add('timer-danger'); bar.style.background = 'var(--danger)'; }
+  else if (timeLeft <= 10) { disp.classList.add('timer-warn'); bar.style.background = 'var(--accent)'; }
+}
+function startTimer() {
+  if (timerInterval) return;
+  timerInterval = setInterval(() => {
+    if (timeLeft > 0) {
+      timeLeft--;
+      updateTimerUI();
+      if (timeLeft <= 5 && timeLeft > 0) sfxTick();
+    } else {
+      pauseTimer();
+      sfxTimeUp();
+    }
+  }, 1000);
+}
+function pauseTimer() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+}
+function resetTimer() {
+  pauseTimer();
+  timeLeft = defaultDuration;
+  updateTimerUI();
+}
+
+// API Key Modal
+function openApiModal() {
+  document.getElementById('geminiApiKeyInput').value = localStorage.getItem('gemini_api_key') || '';
+  document.getElementById('apiModal').classList.remove('hidden');
+}
+function closeApiModal() { document.getElementById('apiModal').classList.add('hidden'); }
+function saveApiKey() {
+  const val = document.getElementById('geminiApiKeyInput').value.trim();
+  localStorage.setItem('gemini_api_key', val);
+  closeApiModal();
+  alert('تم حفظ إعدادات Gemini Live بنجاح.');
+}
+
+// Question Editor Modal
+function openEditorModal() {
+  document.getElementById('editorModal').classList.remove('hidden');
+  renderEditorQuestions();
+}
+function closeEditorModal() {
+  localStorage.setItem('pharm_questions_v2', JSON.stringify(questionsData));
+  document.getElementById('editorModal').classList.add('hidden');
+  if (!document.getElementById('quizStage').classList.contains('hidden')) loadQuestion();
+}
+function renderEditorQuestions() {
+  const sIdx = parseInt(document.getElementById('editorSectionSelect').value, 10);
+  const cont = document.getElementById('editorQuestionsContainer');
+  cont.innerHTML = questionsData[sIdx].map((item, qIdx) => `
+    <div style="border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:8px;background:#f8fafc;">
+      <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;">
+        <strong>س${qIdx + 1}:</strong>
+        <button class="btn-danger btn-sm" onclick="deleteQuestion(${sIdx}, ${qIdx})">حذف</button>
+      </div>
+      <input type="text" value="${item.q.replace(/"/g, '&quot;')}" onchange="questionsData[${sIdx}][${qIdx}].q=this.value" style="width:100%;padding:6px;margin-bottom:6px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        ${item.opts.map((o, oIdx) => `
+          <input type="text" value="${o.replace(/"/g, '&quot;')}" onchange="questionsData[${sIdx}][${qIdx}].opts[${oIdx}]=this.value" style="padding:5px;border:${oIdx===item.ans?'2px solid #16a34a':'1px solid #cbd5e1'};border-radius:6px;">
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+function deleteQuestion(sIdx, qIdx) {
+  if (questionsData[sIdx].length <= 1) return alert('يجب أن يبقى سؤال واحد على الأقل.');
+  questionsData[sIdx].splice(qIdx, 1);
+  renderEditorQuestions();
+}
+function addNewQuestion() {
+  const sIdx = parseInt(document.getElementById('editorSectionSelect').value, 10);
+  const q = document.getElementById('newQText').value.trim();
+  const opts = [0,1,2,3].map(i => document.getElementById(`newOpt${i}`).value.trim());
+  const ans = parseInt(document.getElementById('newCorrectIdx').value, 10);
+  const exp = document.getElementById('newRationale').value.trim();
+  if (!q || opts.some(o => !o)) return alert('يرجى إدخال نص السؤال والخيارات الأربعة.');
+  questionsData[sIdx].push({ q, opts, ans, exp });
+  ['newQText','newOpt0','newOpt1','newOpt2','newOpt3','newRationale'].forEach(id => document.getElementById(id).value = '');
+  renderEditorQuestions();
+}
+function resetDefaultQuestions() {
+  questionsData = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+  localStorage.removeItem('pharm_questions_v2');
+  renderEditorQuestions();
+}
+
+// Export Standalone HTML File for Hosting
+function exportHtmlFile() {
+  const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'index.html';
+  a.click();
+}
+</script>
+</body>
+</html>
